@@ -95,14 +95,14 @@ Copy `.env.example` to `.env` in both `backend/` and `frontend/` (never commit `
 
 ### `backend/.env`
 ```env
-PORT=5000
+PORT=5001
 MONGO_URI=mongodb://127.0.0.1:27017/swiftparcel
 JWT_SECRET=your_super_secret_jwt_key_here
 ```
 
 ### `frontend/.env`
 ```env
-VITE_API_URL=http://localhost:5000
+VITE_API_URL=http://localhost:5001
 ```
 
 ---
@@ -115,7 +115,7 @@ cd backend
 npm install
 npm start        # or: node server.js
 ```
-The Express API runs at `http://localhost:5000`.
+The Express API runs at `http://localhost:5001`.
 
 ### 2. Frontend (`frontend/`)
 ```bash
@@ -138,7 +138,8 @@ The React (Vite) app runs at `http://localhost:5173`.
 | After `React.lazy` | _TBD_ | _TBD_ |
 
 ### Task 3: Richardson Maturity Model Level
-_TBD after Task 3 backend implementation._
+**Level 2 (Resources, HTTP Verbs, and HTTP Status Codes):**  
+The API exposes distinct resource-oriented URIs (`/api/v1/auth`, `/api/v1/hubs`, `/api/v1/parcels`) with semantically appropriate HTTP methods (`GET`, `POST`, `PATCH`). It communicates outcomes using standard HTTP status codes (`200`, `201`, `400`, `401`, `403`, `404`, `409`, `500`) without HATEOAS hypermedia controls, which corresponds to Richardson Maturity Model Level 2.
 
 ### Task 5: Hub Caching (`GET /api/v1/hubs`) Response-Time Measurements
 | Run | Cache MISS (ms) | Cache HIT (ms) |
