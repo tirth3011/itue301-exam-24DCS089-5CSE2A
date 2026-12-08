@@ -1,6 +1,6 @@
 # SwiftParcel — Courier Booking & Tracking System (Set A)
 
-**Course:** ITUE301 · Open-Book Practical Examination (CSPIT, CHARUSAT)  
+**Course:** ITUE301 · Open-Book Practical Examination (DEPSTAR, CHARUSAT)  
 **Repository:** `itue301-exam-24DCS089-5CSE2A`
 
 SwiftParcel is a full-stack courier booking and tracking platform built with React (Vite), Express.js, and MongoDB (Mongoose). Customers can book and track parcels, delivery agents can update parcel statuses and hub availability, and frequently read hub listings are served from an in-memory cache while booking notifications run asynchronously via Node.js `EventEmitter`.
