@@ -135,7 +135,10 @@ The React (Vite) app runs at `http://localhost:5173`.
 | Build Version | Main JS Bundle Filename &amp; Size | AgentPanel Chunk |
 | --- | --- | --- |
 | Before `React.lazy` (Baseline) | `dist/assets/index-7oB_rO-p.js` — `340.78 kB` (gzip `109.25 kB`) | _None (statically bundled)_ |
-| After `React.lazy` | _TBD (Stage D)_ | _TBD (Stage D)_ |
+| After `React.lazy` | `dist/assets/index-C80Bv1mg.js` — `342.13 kB` (gzip `109.92 kB`) | `dist/assets/AgentPanel-Bvnvtxuh.js` — `0.82 kB` (gzip `0.43 kB`) |
+
+**Bundle-Size Difference & Interpretation:**  
+The main JS bundle changed by `+1.35 kB` (`340.78 kB` → `342.13 kB`, gzip `+0.67 kB`) while extracting `AgentPanel` into its own `0.82 kB` chunk (`AgentPanel-Bvnvtxuh.js`). Because `AgentPanel` is currently a lightweight placeholder, Vite's dynamic import/preload helper and `Suspense` fallback add slightly more overhead (~`1.35 kB`) to the main entry than the extracted `0.82 kB` component saves; however, code-splitting isolates the `/agent` bundle so non-agent customers never download agent-only code and ensures future agent features will not bloat the main bundle.
 
 ### Task 3: Richardson Maturity Model Level
 **Level 2 (Resources, HTTP Verbs, and HTTP Status Codes):**  
