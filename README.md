@@ -1,2 +1,152 @@
-# itue301-exam-24DCS089-5CSE2A
-AWDF External Practical Examination
+# SwiftParcel — Courier Booking & Tracking System (Set A)
+
+**Course:** ITUE301 · Open-Book Practical Examination (CSPIT, CHARUSAT)  
+**Repository:** `itue301-exam-24DCS089-5CSE2A`
+
+SwiftParcel is a full-stack courier booking and tracking platform built with React (Vite), Express.js, and MongoDB (Mongoose). Customers can book and track parcels, delivery agents can update parcel statuses and hub availability, and frequently read hub listings are served from an in-memory cache while booking notifications run asynchronously via Node.js `EventEmitter`.
+
+---
+
+## Tech Stack
+
+- **Frontend:** React 19, Vite, React Router DOM, Axios
+- **Backend:** Node.js, Express.js, Mongoose, JWT (`jsonwebtoken`), `bcryptjs`, `node-cache`, `cors`, `dotenv`
+- **Database:** MongoDB
+
+---
+
+## Planned Project Structure
+
+```text
+itue301-exam-24DCS089-5CSE2A/
+├── .env.example
+├── .gitignore
+├── README.md
+├── backend/
+│   ├── config/
+│   │   └── db.js
+│   ├── controllers/
+│   │   ├── authController.js
+│   │   ├── hubController.js
+│   │   └── parcelController.js
+│   ├── events/
+│   │   └── parcelEvents.js
+│   ├── listeners/
+│   │   └── notificationListener.js
+│   ├── middleware/
+│   │   ├── authGuard.js
+│   │   ├── authorize.js
+│   │   ├── errorHandler.js
+│   │   ├── requestLogger.js
+│   │   └── validateParcel.js
+│   ├── models/
+│   │   ├── Customer.js
+│   │   ├── Hub.js
+│   │   └── Parcel.js
+│   ├── routes/
+│   │   ├── authRoutes.js
+│   │   ├── hubRoutes.js
+│   │   └── parcelRoutes.js
+│   ├── utils/
+│   │   └── cache.js
+│   ├── .env.example
+│   ├── package.json
+│   ├── seed.js
+│   └── server.js
+└── frontend/
+    ├── src/
+    │   ├── components/
+    │   │   ├── NavBar.jsx
+    │   │   ├── ParcelCard.jsx
+    │   │   └── ProtectedRoute.jsx
+    │   ├── context/
+    │   │   └── AuthContext.jsx
+    │   ├── pages/
+    │   │   ├── AgentPanel.jsx
+    │   │   ├── BookParcelPage.jsx
+    │   │   ├── LoginPage.jsx
+    │   │   └── MyParcelsPage.jsx
+    │   ├── App.jsx
+    │   ├── index.css
+    │   └── main.jsx
+    ├── .env.example
+    ├── index.html
+    ├── package.json
+    └── vite.config.js
+```
+
+---
+
+## MongoDB Setup Steps
+
+1. Ensure **MongoDB Community Server** is installed and running locally on port `27017` (or use a MongoDB Atlas connection string).
+2. Verify MongoDB is running via `mongosh` or MongoDB Compass using `mongodb://127.0.0.1:27017/swiftparcel`.
+3. (Once backend is implemented) Run the hub seed script from `backend/` to insert the initial hubs:
+   ```bash
+   npm run seed
+   ```
+4. To create a delivery agent account, register a user via `POST /api/v1/auth/register` and update their `role` field to `"agent"` directly in MongoDB (Compass or `mongosh`).
+
+---
+
+## Environment Configuration
+
+Copy `.env.example` to `.env` in both `backend/` and `frontend/` (never commit `.env` files):
+
+### `backend/.env`
+```env
+PORT=5000
+MONGO_URI=mongodb://127.0.0.1:27017/swiftparcel
+JWT_SECRET=your_super_secret_jwt_key_here
+```
+
+### `frontend/.env`
+```env
+VITE_API_URL=http://localhost:5000
+```
+
+---
+
+## Running the Application
+
+### 1. Backend (`backend/`)
+```bash
+cd backend
+npm install
+npm start        # or: node server.js
+```
+The Express API runs at `http://localhost:5000`.
+
+### 2. Frontend (`frontend/`)
+```bash
+cd frontend
+npm install
+npm run dev
+```
+The React (Vite) app runs at `http://localhost:5173`.
+
+---
+
+## Task Analysis & Measurements
+
+> The sections below will be populated with actual measured values after implementing and testing Tasks 2, 3, and 5.
+
+### Task 2: Lazy Loading Bundle-Size Measurement
+| Build Version | Main JS Bundle Size | AgentPanel Chunk |
+| --- | --- | --- |
+| Before `React.lazy` | _TBD_ | _N/A_ |
+| After `React.lazy` | _TBD_ | _TBD_ |
+
+### Task 3: Richardson Maturity Model Level
+_TBD after Task 3 backend implementation._
+
+### Task 5: Hub Caching (`GET /api/v1/hubs`) Response-Time Measurements
+| Run | Cache MISS (ms) | Cache HIT (ms) |
+| --- | --- | --- |
+| 1 | _TBD_ | _TBD_ |
+| 2 | _TBD_ | _TBD_ |
+| 3 | _TBD_ | _TBD_ |
+| **Average** | _TBD_ | _TBD_ |
+
+### Task 5: Scaling Analysis (Multiple Instances Behind a Load Balancer)
+_TBD after Task 5 implementation._
