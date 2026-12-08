@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
+import apiClient from '../api/client';
 import { useAuth } from '../context/AuthContext';
 
 export default function LoginPage() {
@@ -24,7 +25,7 @@ export default function LoginPage() {
     setError('');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
@@ -44,19 +45,28 @@ export default function LoginPage() {
 
     setLoading(true);
     try {
-      const displayName =
-        mode === 'register' ? name.trim() : trimmedEmail.split('@')[0];
-
-      login(
-        {
-          name: displayName,
+      if (mode === 'register') {
+        await apiClient.post('/api/v1/auth/register', {
+          name: name.trim(),
           email: trimmedEmail,
           phone: phone.trim(),
-          role: 'customer',
-        },
-        'stage-a-local-session'
-      );
-      navigate('/my-parcels', { replace: true });
+          password,
+        });
+      }
+
+      const loginResponse = await apiClient.post('/api/v1/auth/login', {
+        email: trimmedEmail,
+        password,
+      });
+
+      const { customer, token: authToken } = loginResponse.data;
+      login(customer, authToken);
+      navigate(customer.role === 'agent' ? '/agent' : '/my-parcels', {
+        replace: true,
+      });
+    } catch (err) {
+      const apiMessage = err.response?.data?.message;
+      setError(apiMessage || 'Authentication failed. Please check your details and try again.');
     } finally {
       setLoading(false);
     }

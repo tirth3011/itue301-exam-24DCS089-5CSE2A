@@ -132,10 +132,10 @@ The React (Vite) app runs at `http://localhost:5173`.
 > The sections below will be populated with actual measured values after implementing and testing Tasks 2, 3, and 5.
 
 ### Task 2: Lazy Loading Bundle-Size Measurement
-| Build Version | Main JS Bundle Size | AgentPanel Chunk |
+| Build Version | Main JS Bundle Filename &amp; Size | AgentPanel Chunk |
 | --- | --- | --- |
-| Before `React.lazy` | _TBD_ | _N/A_ |
-| After `React.lazy` | _TBD_ | _TBD_ |
+| Before `React.lazy` (Baseline) | `dist/assets/index-7oB_rO-p.js` — `340.78 kB` (gzip `109.25 kB`) | _None (statically bundled)_ |
+| After `React.lazy` | _TBD (Stage D)_ | _TBD (Stage D)_ |
 
 ### Task 3: Richardson Maturity Model Level
 **Level 2 (Resources, HTTP Verbs, and HTTP Status Codes):**  

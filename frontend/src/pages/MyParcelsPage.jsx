@@ -1,6 +1,8 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import apiClient from '../api/client';
 import ParcelCard from '../components/ParcelCard';
+import { useAuth } from '../context/AuthContext';
 
 const STATUS_OPTIONS = [
   'All',
@@ -12,19 +14,87 @@ const STATUS_OPTIONS = [
 ];
 
 export default function MyParcelsPage() {
+  const { token, logout } = useAuth();
+  const navigate = useNavigate();
+
   const [parcels, setParcels] = useState([]);
-  const [loading] = useState(false);
-  const [error] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [actionError, setActionError] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
 
-  const handleCancel = (trackingId) => {
-    setParcels((prev) =>
-      prev.map((parcel) =>
-        parcel.trackingId === trackingId ? { ...parcel, status: 'cancelled' } : parcel
-      )
-    );
+  useEffect(() => {
+    let ignore = false;
+
+    async function fetchMyParcels() {
+      setLoading(true);
+      setError('');
+      try {
+        const res = await apiClient.get('/api/v1/parcels/my', {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        if (!ignore) {
+          setParcels(res.data?.parcels || []);
+        }
+      } catch (err) {
+        if (ignore) return;
+        if (err.response?.status === 401) {
+          logout();
+          navigate('/', { replace: true });
+          return;
+        }
+        setError('Unable to load your parcels. Please try again.');
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    }
+
+    fetchMyParcels();
+    return () => {
+      ignore = true;
+    };
+  }, [token, logout, navigate]);
+
+  const handleCancel = async (trackingId) => {
+    setActionError('');
+    try {
+      const res = await apiClient.patch(
+        `/api/v1/parcels/${trackingId}/cancel`,
+        null,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const updatedParcel = res.data?.parcel;
+      if (updatedParcel) {
+        setParcels((prev) =>
+          prev.map((parcel) =>
+            parcel.trackingId === updatedParcel.trackingId
+              ? { ...parcel, ...updatedParcel }
+              : parcel
+          )
+        );
+      }
+    } catch (err) {
+      if (err.response?.status === 401) {
+        logout();
+        navigate('/', { replace: true });
+        return;
+      }
+      setActionError(
+        err.response?.data?.message || 'Unable to cancel parcel. Please try again.'
+      );
+    }
   };
 
+  // Client-side status filter derived at render time without new API calls
   const filteredParcels =
     statusFilter === 'All'
       ? parcels
@@ -95,6 +165,12 @@ export default function MyParcelsPage() {
         </div>
       </div>
 
+      {actionError && (
+        <div className="alert alert-error" role="alert">
+          <span>{actionError}</span>
+        </div>
+      )}
+
       {loading && (
         <div className="state-box" role="status">
           <div className="spinner" />
@@ -127,7 +203,7 @@ export default function MyParcelsPage() {
         <section className="parcels-grid" aria-label="Parcel list">
           {filteredParcels.map((parcel) => (
             <ParcelCard
-              key={parcel.trackingId}
+              key={parcel._id || parcel.trackingId}
               trackingId={parcel.trackingId}
               destinationCity={parcel.destinationCity}
               weightKg={parcel.weightKg}
