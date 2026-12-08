@@ -147,10 +147,10 @@ The API exposes distinct resource-oriented URIs (`/api/v1/auth`, `/api/v1/hubs`,
 ### Task 5: Hub Caching (`GET /api/v1/hubs`) Response-Time Measurements
 | Run | Cache MISS (ms) | Cache HIT (ms) |
 | --- | --- | --- |
-| 1 | _TBD_ | _TBD_ |
-| 2 | _TBD_ | _TBD_ |
-| 3 | _TBD_ | _TBD_ |
-| **Average** | _TBD_ | _TBD_ |
+| 1 | _Pending Postman measurement_ | _Pending Postman measurement_ |
+| 2 | _Pending Postman measurement_ | _Pending Postman measurement_ |
+| 3 | _Pending Postman measurement_ | _Pending Postman measurement_ |
+| **Average** | _Pending_ | _Pending_ |
 
 ### Task 5: Scaling Analysis (Multiple Instances Behind a Load Balancer)
-_TBD after Task 5 implementation._
+Running `node-cache` in three separate backend instances behind a load balancer causes per-instance cache inconsistency: each process stores its own isolated memory, so a `PATCH /api/v1/hubs/:id` invalidation (`cache.del`) clears only the single instance that handled the request while the other two instances keep serving stale hub data until TTL expiry. Similarly, an in-process `EventEmitter` fires listeners only inside the local Node.js process, meaning queued 2-second notifications are lost if that instance crashes or restarts before completion. To restore stateless service design and safe horizontal scaling, replace `node-cache` with a shared centralized cache such as **Redis** and replace the in-process `EventEmitter` with a durable **message queue** (such as RabbitMQ or BullMQ) processed by independent background workers. Because instances no longer hold local cache or job state, the load balancer can route any request to any instance interchangeably.

@@ -1,6 +1,8 @@
 const mongoose = require('mongoose');
+const Customer = require('../models/Customer');
 const Hub = require('../models/Hub');
 const Parcel = require('../models/Parcel');
+const parcelEvents = require('../events/parcelEvents');
 
 const STATUS_FLOW = ['booked', 'in-transit', 'out-for-delivery', 'delivered'];
 
@@ -50,6 +52,15 @@ async function bookParcel(req, res, next) {
       serviceType: effectiveServiceType,
       charge,
       status: 'booked',
+    });
+
+    const customer = await Customer.findById(req.user.id).select('email').lean();
+
+    // Emit event asynchronously without blocking the HTTP 201 response
+    parcelEvents.emit('parcel-booked', {
+      trackingId: parcel.trackingId,
+      destinationCity: parcel.destinationCity,
+      customerEmail: customer?.email || 'unknown',
     });
 
     return res.status(201).json({
